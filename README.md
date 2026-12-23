@@ -9,7 +9,7 @@ Flip through moving previews of the apps, then press and hold one to open it. Th
 | Reel | `#reel` | Turning the reel, pulling the lever, or swiping the picture (eight apps to a reel; the next reel drops in by itself) | The picture; a white frame closes in |
 | TV | `#tv` | Turning the channel dial, or swiping the screen | The screen; on-screen bars fill |
 
-Arrow keys flip and Enter opens in all four. The launcher remembers the last interface and app. With reduced motion turned on, previews stay still.
+All four loop round from the last app to the first. Arrow keys flip and Enter opens in all four. The launcher remembers the last interface and app. With reduced motion turned on, previews stay still.
 
 ## Run it
 

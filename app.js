@@ -74,22 +74,32 @@ const mark = () => { // light the current thumbnail and keep it in the middle of
   const b = t.children[cur]; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'instant' : 'smooth' });
 };
 
-// A native sideways scroller with snapping; mouse users can drag it too.
+// A native sideways scroller with snapping that never ends; mouse users can drag it too.
+// The apps are laid out three times over. Whenever it comes to rest outside the middle copy it
+// jumps, unseen, to the same app in the middle one. `raw` counts across all three copies.
+const LOOP = [...APPS, ...APPS, ...APPS];
+const spare = i => (i < N || i >= 2 * N ? 'aria-hidden="true"' : '');
 function scroller(sc, onmove, onsettle) {
   const items = [...sc.children], at = i => items[i].offsetLeft + items[i].offsetWidth / 2 - sc.clientWidth / 2;
-  let timer = 0, drag = null, seen = -1;
-  const pos = () => { const step = at(1) - at(0); return (sc.scrollLeft - at(0)) / step; };
-  const moved = () => { const p = pos(); onmove?.(p); clearTimeout(timer); timer = setTimeout(settle, 110); const n = Math.max(0, Math.min(N - 1, Math.round(p))); if (n !== seen) { seen = n; setCur(n); onsettle(n, false); } };
-  const settle = () => { if (!drag) onsettle(cur, true); };
-  const to = (i, smooth = true) => { sc.scrollTo({ left: at(Math.max(0, Math.min(N - 1, i))), behavior: smooth && !calm.matches ? 'smooth' : 'instant' }); };
+  let timer = 0, drag = null, touching = false, raw = N + cur;
+  const pos = () => (sc.scrollLeft - at(0)) / (at(1) - at(0));
+  const to = (i, smooth = true) => sc.scrollTo({ left: at(Math.max(0, Math.min(items.length - 1, i))), behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+  const shift = d => { sc.scrollLeft += d * (at(1) - at(0)); raw += d; onmove?.(pos()); };
+  const settle = () => { if (drag || touching) return; if (raw < N) shift(N); else if (raw >= 2 * N) shift(-N); onsettle(raw, true); };
+  const rest = () => { clearTimeout(timer); timer = setTimeout(settle, 110); };
+  const moved = () => { const p = pos(), n = Math.max(0, Math.min(items.length - 1, Math.round(p))); onmove?.(p); rest(); if (n !== raw) { raw = n; setCur(n); onsettle(n, false); } };
+  const by = d => { if (raw + d < 2) shift(N); else if (raw + d > 3 * N - 3) shift(-N); to(raw + d); };
+  const go = i => { let d = wrap(i - cur); if (d > N / 2) d -= N; by(d); };
   sc.addEventListener('scroll', moved, { passive: true });
+  sc.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  for (const t of ['touchend', 'touchcancel']) sc.addEventListener(t, e => { touching = e.touches.length > 0; rest(); });
   sc.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) drag = { x: e.clientX, l: sc.scrollLeft, on: false }; });
   const mm = e => { if (!drag) return; const d = e.clientX - drag.x; if (!drag.on && Math.abs(d) > SLOP) { drag.on = true; sc.style.scrollSnapType = 'none'; } if (drag.on) sc.scrollLeft = drag.l - d; };
-  const mu = e => { if (!drag) return; const g = drag, d = e.clientX - g.x; drag = null; if (!g.on) return; sc.dragged = performance.now(); const i = Math.round((g.l - at(0)) / (at(1) - at(0))); to(Math.abs(d) > 60 ? i - Math.sign(d) * Math.max(1, Math.round(Math.abs(d) / (at(1) - at(0)))) : i); setTimeout(() => sc.style.scrollSnapType = '', 450); };
+  const mu = e => { if (!drag) return; const g = drag, d = e.clientX - g.x; drag = null; if (!g.on) return; sc.dragged = performance.now(); const step = at(1) - at(0), i = Math.round((g.l - at(0)) / step); to(Math.abs(d) > 60 ? i - Math.sign(d) * Math.max(1, Math.round(Math.abs(d) / step)) : i); rest(); setTimeout(() => sc.style.scrollSnapType = '', 450); };
   addEventListener('pointermove', mm); addEventListener('pointerup', mu);
-  const ro = new ResizeObserver(() => { to(cur, false); onmove?.(cur); }); ro.observe(sc);
-  to(cur, false); onmove?.(cur); seen = cur; onsettle(cur, true);
-  return { to, off() { ro.disconnect(); clearTimeout(timer); removeEventListener('pointermove', mm); removeEventListener('pointerup', mu); } };
+  const ro = new ResizeObserver(() => { to(raw, false); onmove?.(raw); }); ro.observe(sc);
+  to(raw, false); onmove?.(raw); onsettle(raw, true);
+  return { go, by, raw: () => raw, off() { ro.disconnect(); clearTimeout(timer); removeEventListener('pointermove', mm); removeEventListener('pointerup', mu); } };
 }
 // Sideways swipes for the interfaces that are not scrollers.
 function swipe(el, flip) {
@@ -112,25 +122,25 @@ const UIS = {
   // 1. One app fills the screen. Swipe sideways, hold anywhere.
   window() {
     const o = innerWidth > innerHeight ? 'l' : 'p';
-    view.innerHTML = `<div class="track" tabindex="0" aria-label="Apps">${APPS.map(a => `<section aria-label="${a.name}">${clip(a, o)}<div class="cap"><h2>${a.name}</h2><p>${a.line}</p></div></section>`).join('')}</div>${arrows}<div class="foot"><p class="tip">Hold anywhere to open</p>${thumbs}</div>`;
+    view.innerHTML = `<div class="track" tabindex="0" aria-label="Apps">${LOOP.map((a, i) => `<section ${spare(i)} aria-label="${a.name}">${clip(a, o)}<div class="cap"><h2>${a.name}</h2><p>${a.line}</p></div></section>`).join('')}</div>${arrows}<div class="foot"><p class="tip">Hold anywhere to open</p>${thumbs}</div>`;
     const tr = $('.track'), sc = scroller(tr, null, (i, still) => { mark(); if (still) play($$('.clip', tr)[i]); });
     $$('section', tr).forEach(s => holdable(s, { ring: true }));
     const flipO = () => { if ((innerWidth > innerHeight ? 'l' : 'p') !== o) show(); }; addEventListener('resize', flipO);
-    return { go: sc.to, target: () => $$('section', tr)[cur], off() { sc.off(); removeEventListener('resize', flipO); } };
+    return { go: sc.go, by: sc.by, target: () => $$('section', tr)[sc.raw()], off() { sc.off(); removeEventListener('resize', flipO); } };
   },
 
   // 2. A carousel of tilted cards on a colour taken from each app.
   cards() {
-    view.innerHTML = `<div class="track" tabindex="0" aria-label="Apps">${APPS.map((a, i) => `<div class="slot"><div class="card" data-i="${i}">${clip(a, 'p')}<svg class="edge" aria-hidden="true"><rect pathLength="1" x="3" y="3" rx="23"/></svg></div></div>`).join('')}</div><div class="cap"><h2></h2><p></p></div><div class="foot">${arrows}<p class="tip">Hold the card to open</p></div>`;
+    view.innerHTML = `<div class="track" tabindex="0" aria-label="Apps">${LOOP.map((a, i) => `<div class="slot" ${spare(i)}><div class="card">${clip(a, 'p')}<svg class="edge" aria-hidden="true"><rect pathLength="1" x="3" y="3" rx="23"/></svg></div></div>`).join('')}</div><div class="cap"><h2></h2><p></p></div><div class="foot">${arrows}<p class="tip">Hold the card to open</p></div>`;
     const tr = $('.track'), cards = $$('.card', tr);
     const lay = p => cards.forEach((c, i) => {
       const d = i - p, m = Math.max(-1, Math.min(1, d)), far = Math.abs(d);
       c.style.transform = `perspective(900px) translateX(${-d * 24 + m * 4}%) translateZ(${-Math.min(far, 3) * 130}px) rotateY(${-m * 42}deg)`;
       c.parentNode.style.zIndex = 20 - Math.round(far * 2); c.style.setProperty('--dim', Math.min(.55, far * .3));
     });
-    const sc = scroller(tr, lay, (i, still) => { const a = APPS[i]; view.style.background = a.color; view.style.color = a.ink; $('.cap h2').textContent = a.name; $('.cap p').textContent = a.line; if (still) play($('.clip', cards[i])); });
-    cards.forEach((c, i) => { holdable(c, { ready: () => i === cur }); c.addEventListener('click', () => { if (i !== cur && !(performance.now() - tr.dragged < 300)) sc.to(i); }); });
-    return { go: sc.to, target: () => cards[cur], off() { sc.off(); view.style.background = view.style.color = ''; } };
+    const sc = scroller(tr, lay, (i, still) => { const a = LOOP[i]; view.style.background = a.color; view.style.color = a.ink; $('.cap h2').textContent = a.name; $('.cap p').textContent = a.line; if (still) play($('.clip', cards[i])); });
+    cards.forEach((c, i) => { holdable(c, { ready: () => i === sc.raw() }); c.addEventListener('click', () => { if (i !== sc.raw() && !(performance.now() - tr.dragged < 300)) sc.by(i - sc.raw()); }); });
+    return { go: sc.go, by: sc.by, target: () => cards[sc.raw()], off() { sc.off(); view.style.background = view.style.color = ''; } };
   },
 
   // 3. Picture reels in a toy viewer, eight apps to a reel. Turn the reel or pull the lever.
@@ -189,7 +199,7 @@ function show() {
   $$('#modes a').forEach(a => a.setAttribute('aria-current', a.hash === '#' + id));
   ui = UIS[id](); mark();
 }
-const move = d => ui.step ? ui.step(d) : ui.go(cur + d);
+const move = d => ui.step ? ui.step(d) : ui.by(d);
 view.addEventListener('click', e => { const t = e.target.closest('.arrow'), b = e.target.closest('.thumbs button'); if (t) move(t.matches('.next') ? 1 : -1); else if (b) ui.go(+b.dataset.i); });
 addEventListener('keydown', e => {
   if (!$('#launch').hidden) { if (e.key === 'Escape') shut(); return; }
