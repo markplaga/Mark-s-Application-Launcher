@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mark's app launcher</title>
+<meta name="claude:search" content="An app launcher with moving previews of eight browser toys: a kitten, sleep sounds, dancing robots, a light peg board, a drone show, a toy helicopter, a knob sketcher and sock puppets. Flip through them and press and hold one to open it. Four interchangeable designs: full screen, card carousel, picture reel viewer and retro television.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Flip through Mark's apps and hold one to open it.">
+<link rel="icon" href="media/kitten-p.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Gabarito:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1 class="sr">Mark's app launcher</h1>
+<nav id="modes" aria-label="Interface options">
+  <a href="#window">Window</a><a href="#cards">Cards</a><a href="#reel">Reel</a><a href="#tv">TV</a>
+</nav>
+<main id="view"></main>
+<p class="sr" id="live" aria-live="polite"></p>
+<div id="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="go" cx="60" cy="60" r="52" pathLength="1"/></svg></div>
+<div id="launch" hidden><img alt=""><div><h2></h2><p>Links open in a new tab from this preview.</p><a target="_blank" rel="noopener"></a><button id="back">Back</button></div></div>
+<script src="apps.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
