@@ -68,7 +68,11 @@ addEventListener('pageshow', e => { if (e.persisted) shut(); }); // coming back 
 // ---------- shared pieces ----------
 const arrows = `<button class="arrow prev" aria-label="Previous app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow next" aria-label="Next app"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`;
 const thumbs = `<div class="thumbs">${APPS.map((a, i) => `<button data-i="${i}" aria-label="${a.name}"><img src="media/${a.id}-p.jpg" alt="" draggable="false"></button>`).join('')}</div>`;
-const mark = () => $$('.thumbs button', view).forEach((b, i) => b.setAttribute('aria-current', i === cur));
+const mark = () => { // light the current thumbnail and keep it in the middle of the strip
+  const t = $('.thumbs', view); if (!t) return;
+  $$('button', t).forEach((b, i) => b.setAttribute('aria-current', i === cur));
+  const b = t.children[cur]; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'instant' : 'smooth' });
+};
 
 // A native sideways scroller with snapping; mouse users can drag it too.
 function scroller(sc, onmove, onsettle) {
@@ -129,12 +133,18 @@ const UIS = {
     return { go: sc.to, target: () => cards[cur], off() { sc.off(); view.style.background = view.style.color = ''; } };
   },
 
-  // 3. A picture reel in a toy viewer. Turn the reel or pull the lever.
+  // 3. Picture reels in a toy viewer, eight apps to a reel. Turn the reel or pull the lever.
   reel() {
-    const S = 360 / N;
-    view.innerHTML = `<div class="toy"><div class="disc" aria-hidden="true"><div class="wheel">${APPS.map((a, i) => `<i data-i="${i}" style="--a:${180 - i * S}deg"><img src="media/${a.id}-p.jpg" alt="" draggable="false"></i>`).join('')}<b></b></div></div><button class="lever" aria-label="Next app"><span></span></button><div class="body"><div class="gate" tabindex="0" role="button"></div><div class="plate"><h2></h2><p></p></div><div class="foot">${arrows}<p class="tip">Hold the picture to open</p></div></div></div>`;
-    const wheel = $('.wheel'), gate = $('.gate'); let turn = cur * S, n = cur;
+    const PER = 8, S = 360 / PER, reels = Math.ceil(N / PER);
+    view.innerHTML = `<div class="toy"><div class="disc" aria-hidden="true"><div class="wheel"></div><span></span></div><button class="lever" aria-label="Next app"><span></span></button><div class="body"><div class="gate" tabindex="0" role="button"></div><div class="plate"><h2></h2><p></p></div><div class="foot">${arrows}<p class="tip">Hold the picture to open</p></div></div></div>`;
+    const wheel = $('.wheel'), gate = $('.gate'); let turn = cur * S, n = cur, on = -1;
     const rot = free => { wheel.style.transition = free ? 'none' : ''; wheel.style.transform = `rotate(${turn}deg)`; };
+    const load = () => { // put in the reel that holds the current app
+      const k = Math.floor(cur / PER); if (k === on) return; const first = on < 0; on = k;
+      wheel.innerHTML = APPS.slice(k * PER, k * PER + PER).map((a, i) => `<i data-i="${k * PER + i}" style="--a:${180 - i * S}deg"><img src="media/${a.id}-p.jpg" alt="" draggable="false"></i>`).join('') + '<b></b>';
+      $('.disc span').textContent = reels > 1 ? `Reel ${k + 1} of ${reels}` : '';
+      if (!first && !calm.matches) $('.disc').animate([{ transform: 'translateY(-130%)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.8,.3,1)' });
+    };
     const label = () => { const a = APPS[cur]; $('.plate h2').textContent = a.name; $('.plate p').textContent = a.line; gate.setAttribute('aria-label', `Open ${a.name}`); };
     const pic = dir => { // the old picture slides out of the gate as the next one slides in
       const old = [...gate.children]; gate.insertAdjacentHTML('beforeend', clip(APPS[cur], 'l')); const now = gate.lastElementChild; play(now); label();
@@ -143,12 +153,16 @@ const UIS = {
       now.animate([{ transform: `translateX(${dir * 108}%) rotate(${dir * 9}deg)` }, { transform: 'none' }], t);
       old.forEach(e => e.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 108}%) rotate(${-dir * 9}deg)` }], t).finished.then(() => e.remove(), () => {}));
     };
-    const step = (d, free) => { n += d; setCur(n); pic(Math.sign(d)); if (!free) { turn = n * S; rot(); } };
+    const step = (d, free) => {
+      n += d; setCur(cur + d); load();
+      const off = (((cur - n) % PER) + PER) % PER; n += off; turn += off * S; // keeps the right window in the gate when the last reel is not full
+      pic(Math.sign(d)); if (!free) { turn = n * S; rot(); }
+    };
     const go = i => { let d = wrap(i - cur); if (d > N / 2) d -= N; if (d) step(d); };
     spin($('.disc'), d => { turn += d; rot(true); const k = Math.round(turn / S); if (k !== n) step(k - n, true); }, (tap, e) => {
       turn = n * S; rot(); if (tap) { const h = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest?.('.wheel i')).find(Boolean); if (h) go(+h.dataset.i); } });
     $('.lever').onclick = () => { const l = $('.lever'); l.classList.remove('pull'); void l.offsetWidth; l.classList.add('pull'); step(1); };
-    holdable(gate); swipe(gate, step); rot(true); pic(0);
+    holdable(gate); swipe(gate, step); load(); rot(true); pic(0);
     return { go, step, target: () => gate, off() {} };
   },
 

@@ -9,5 +9,13 @@ const APPS = [
   { id: 'drones', name: 'Drone show', line: 'Hundreds of drones light up the night', color: '#1d2f6b', ink: '#eaf0ff', url: 'https://markplaga.github.io/drone-show/' },
   { id: 'heli', name: 'Vertibird', line: 'Fly a tabletop helicopter', color: '#f3b52c', ink: '#33220a', url: 'https://markplaga.github.io/Vertbird-2/docs/' },
   { id: 'knobs', name: '3D knob sketcher', line: 'Draw with two knobs, shake to erase', color: '#f7a8b8', ink: '#4a0c1d', url: 'https://markplaga.github.io/knob-sketcher/' },
-  { id: 'socks', name: 'Sock puppet stage', line: 'Put on a puppet show with your hands', color: '#a51f2d', ink: '#fff0ee', url: 'https://markplaga.github.io/Sock-Puppet-Stage/' }
+  { id: 'socks', name: 'Sock puppet stage', line: 'Put on a puppet show with your hands', color: '#a51f2d', ink: '#fff0ee', url: 'https://markplaga.github.io/Sock-Puppet-Stage/' },
+  { id: 'tube', name: 'Rubens tube', line: 'Flames that dance to music', color: '#17171d', ink: '#ffe2b8', url: 'https://markplaga.github.io/Rubens-Tube/' },
+  { id: 'cutout', name: 'Cutout animation studio', line: 'Bring jointed cut-out puppets to life', color: '#5a55c9', ink: '#ffffff', url: 'https://markplaga.github.io/Cutout-Animation-Studio/' },
+  { id: 'morse', name: 'Morse flash reader', line: 'Reads Morse code from a flashing light', color: '#14355c', ink: '#fff3c4', url: 'https://markplaga.github.io/Morse_code_flash_detector/' },
+  { id: 'motion', name: 'MotionLab', line: 'Become a 3D character with your phones', color: '#3c1f66', ink: '#f3e9ff', url: 'https://markplaga.github.io/MotionLab/' },
+  { id: 'wood', name: 'Interactive wood sculpture', line: 'Turn wooden tiles to draw a path', color: '#e3a24d', ink: '#33200a', url: 'https://markplaga.github.io/Interactive-Wood-Sculpture/' },
+  { id: 'boxes', name: 'Boxsmith', line: 'Design boxes for a laser cutter', color: '#d8432b', ink: '#fff6ef', url: 'https://markplaga.github.io/Boxsmith/' },
+  { id: 'flipbook', name: 'Flipbook maker', line: 'Turn a video into a printed flipbook', color: '#2a7f77', ink: '#f4fffd', url: 'https://markplaga.github.io/Flipbook-Maker/' },
+  { id: 'pairs', name: 'Pair oscillator', line: 'Flip between two images to spot changes', color: '#ffc233', ink: '#2d2005', url: 'https://markplaga.github.io/imagepairs/' }
 ];

@@ -6,7 +6,7 @@ Flip through moving previews of the apps, then press and hold one to open it. Th
 | --- | --- | --- | --- |
 | Window | `#window` | Swiping the full-screen app, or tapping a thumbnail | Anywhere; a ring fills round your finger |
 | Cards | `#cards` | Swiping the carousel, or tapping a side card | The front card; its edge fills |
-| Reel | `#reel` | Turning the reel, pulling the lever, or swiping the picture | The picture; a white frame closes in |
+| Reel | `#reel` | Turning the reel, pulling the lever, or swiping the picture (eight apps to a reel; the next reel drops in by itself) | The picture; a white frame closes in |
 | TV | `#tv` | Turning the channel dial, or swiping the screen | The screen; on-screen bars fill |
 
 Arrow keys flip and Enter opens in all four. The launcher remembers the last interface and app. With reduced motion turned on, previews stay still.
@@ -20,6 +20,6 @@ It is a static site with no build step: `python3 -m http.server 8000`, then open
 - `apps.js`: the list of apps. Add one here, plus its four preview files in `media/`.
 - `app.js`: previews, press and hold, and the four interfaces (`UIS`).
 - `style.css`: one section per interface.
-- `media/`: for each app a 3.6 second loop and a still, in portrait (`-p`, 540 × 720) and landscape (`-l`, 800 × 450). They were recorded from the apps themselves with their controls hidden.
+- `media/`: for each app a 3.6 second loop and a still, in portrait (`-p`, 540 × 720) and landscape (`-l`, 800 × 450). They were recorded from the apps themselves, mostly with their controls hidden. The Morse reader, Flipbook maker and Pair oscillator were given sample content to show.
 
 To keep a single interface, delete `<nav id="modes">` from `index.html` and set the fallback in `show()` in `app.js`.
