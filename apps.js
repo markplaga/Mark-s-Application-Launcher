@@ -18,5 +18,6 @@ const APPS = [
   { id: 'boxes', name: 'Boxsmith', line: 'Design boxes for a laser cutter', color: '#d8432b', ink: '#fff6ef', url: 'https://markplaga.github.io/Boxsmith/' },
   { id: 'flipbook', name: 'Flipbook maker', line: 'Turn a video into a printed flipbook', color: '#2a7f77', ink: '#f4fffd', url: 'https://markplaga.github.io/Flipbook-Maker/' },
   { id: 'pairs', name: 'Pair oscillator', line: 'Flip between two images to spot changes', color: '#ffc233', ink: '#2d2005', url: 'https://markplaga.github.io/imagepairs/' },
-  { id: 'putty', name: 'Putty Press', line: 'Lift comics with putty, then stretch them', color: '#f59aa3', ink: '#2b1014', url: 'https://markplaga.github.io/putty-press/' }
+  { id: 'putty', name: 'Putty Press', line: 'Lift comics with putty, then stretch them', color: '#f59aa3', ink: '#2b1014', url: 'https://markplaga.github.io/putty-press/' },
+  { id: 'puppy', name: 'My little puppy', line: 'Pet, play fetch and teach tricks', color: '#7fae4a', ink: '#14240a', url: 'https://markplaga.github.io/My-little-puppy/' }
 ];
