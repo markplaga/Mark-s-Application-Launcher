@@ -18,6 +18,8 @@ All four loop round from the last app to the first. Arrow keys flip and Enter op
 
 Once opened, the launcher itself also works offline (`sw.js`); whether each app does is up to that app. If you replace a preview file under the same name, raise `VERSION` in `sw.js`.
 
+The launcher gets the latest version each time it loads. It also checks whenever you switch back to it, and refreshes itself if something changed.
+
 ## Run it
 
 It is a static site with no build step: `python3 -m http.server 8000`, then open http://localhost:8000. To publish, use Settings > Pages > Deploy from a branch, folder `/ (root)`.

@@ -85,7 +85,32 @@ $('#install').onclick = async () => {
 };
 $('#howClose').onclick = () => $('#how').close();
 showInstall();
-if ('serviceWorker' in navigator && self === top) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+// ---------- staying up to date ----------
+// Loading the page always gets the latest version, but a phone often just wakes the launcher where
+// it was left. So look for changes on every return, and refresh once nobody is touching it.
+if (self === top) {
+  const sw = navigator.serviceWorker, had = sw?.controller; let reg = null, seen = null, busy = false, stale = false, touched = 0, timer = 0;
+  // Offline, sw.js answers with the saved copy, so nothing looks changed.
+  const read = async () => (await Promise.all(['./', 'style.css', 'apps.js', 'app.js'].map(async u => {
+    const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw r.status; return r.text();
+  }))).join('\0');
+  const refresh = () => {
+    clearTimeout(timer); if (!stale) return;
+    if (!document.hidden && (performance.now() - touched < 2000 || $('.holding') || $('#how').open || !$('#launch').hidden)) { timer = setTimeout(refresh, 500); return; }
+    stale = false; location.reload();
+  };
+  const check = async () => {
+    if (busy || document.hidden) return; busy = true; reg?.update().catch(() => {});
+    try { const now = await read(); if (seen !== null && now !== seen) stale = true; seen = now; } catch {}
+    busy = false; refresh();
+  };
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'touchmove', 'keydown', 'wheel']) addEventListener(t, () => { touched = performance.now(); }, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', check);
+  addEventListener('pageshow', e => { if (e.persisted) check(); });
+  sw?.addEventListener('controllerchange', () => { if (had) { stale = true; refresh(); } }); // a new sw.js: previews were replaced
+  addEventListener('load', async () => { check(); try { reg = await sw?.register('sw.js'); } catch {} });
+}
 
 // ---------- shared pieces ----------
 const arrows = `<button class="arrow prev" aria-label="Previous app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow next" aria-label="Next app"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`;
