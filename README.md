@@ -6,7 +6,7 @@ Flip through moving previews of the apps, then press and hold one to open it. Th
 | --- | --- | --- | --- |
 | Window | `#window` | Swiping the full-screen app, or tapping a thumbnail | Anywhere; a ring fills round your finger |
 | Cards | `#cards` | Swiping the carousel, or tapping a side card | The front card; its edge fills |
-| Reel | `#reel` | Turning the reel, pulling the lever, or swiping the picture (eight apps to a reel; the next reel drops in by itself) | The picture; a white frame closes in |
+| Reel | `#reel` | Turning the reel, pulling the lever, or swiping the picture (nine apps to a reel; the next reel drops in by itself) | The picture; a white frame closes in |
 | TV | `#tv` | Turning the channel dial, or swiping the screen | The screen; on-screen bars fill |
 
 All four loop round from the last app to the first. Arrow keys flip and Enter opens in all four. The launcher remembers the last interface and app. With reduced motion turned on, previews stay still.
