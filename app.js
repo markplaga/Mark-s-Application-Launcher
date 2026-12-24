@@ -56,7 +56,10 @@ function open(i, from) {
   $('img', L).src = `media/${a.id}-${o}.jpg`; $('h2', L).textContent = a.name;
   const link = $('a', L); link.href = a.url; link.textContent = `Open ${a.name}`;
   const framed = self !== top; L.classList.toggle('framed', framed); L.hidden = false;
-  const go = () => { if (framed) link.focus(); else location.href = a.url; };
+  const go = () => {
+    if (framed) return link.focus();
+    location.href = a.url; if (installed()) setTimeout(shut, 1500); // an installed launcher stays open underneath the app
+  };
   if (calm.matches) return go();
   const W = innerWidth, H = innerHeight;
   L.animate([{ clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round 24px)` }, { clipPath: 'inset(0 0 0 0 round 0)' }], { duration: 380, easing: 'cubic-bezier(.3,.8,.2,1)' }).finished.then(go, go);
@@ -64,6 +67,25 @@ function open(i, from) {
 const shut = () => { $('#launch').hidden = true; };
 $('#back').onclick = shut;
 addEventListener('pageshow', e => { if (e.persisted) shut(); }); // coming back with the Back button
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (self === top) shut(); $$('video', view).forEach(v => v.play().catch(() => {})); } });
+
+// ---------- installing on a phone ----------
+const installed = () => navigator.standalone === true || ['standalone', 'fullscreen'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), android = /Android/.test(navigator.userAgent);
+let offer = null; // Android and desktop Chrome hand us their install prompt; iPhones have none, so show the steps
+const showInstall = () => { $('#install').hidden = self !== top || installed() || !(offer || iPhone || android); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; showInstall(); });
+addEventListener('appinstalled', () => { offer = null; $('#install').hidden = true; });
+$('#install').onclick = async () => {
+  if (offer) { const o = offer; offer = null; o.prompt(); await o.userChoice.catch(() => {}); return showInstall(); }
+  $('#steps').innerHTML = (iPhone
+    ? ['Tap the Share button. In some versions it is inside the ••• menu.', 'Scroll down and tap Add to Home Screen.', 'Tap Add.']
+    : ['Open the browser menu.', 'Tap Install app, or Add to Home screen.', 'Tap Install.']).map(s => `<li>${s}</li>`).join('');
+  $('#how').showModal();
+};
+$('#howClose').onclick = () => $('#how').close();
+showInstall();
+if ('serviceWorker' in navigator && self === top) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 // ---------- shared pieces ----------
 const arrows = `<button class="arrow prev" aria-label="Previous app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow next" aria-label="Next app"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`;
@@ -203,7 +225,7 @@ const move = d => ui.step ? ui.step(d) : ui.by(d);
 view.addEventListener('click', e => { const t = e.target.closest('.arrow'), b = e.target.closest('.thumbs button'); if (t) move(t.matches('.next') ? 1 : -1); else if (b) ui.go(+b.dataset.i); });
 addEventListener('keydown', e => {
   if (!$('#launch').hidden) { if (e.key === 'Escape') shut(); return; }
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || $('#how').open) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1); }
   else if (e.key === 'Enter' && !e.repeat && !e.target.closest('a,button')) { e.preventDefault(); open(cur, ui.target()); }
 });

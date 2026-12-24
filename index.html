@@ -4,20 +4,34 @@
 <meta charset="utf-8">
 <title>Mark's app launcher</title>
 <meta name="claude:search" content="An app launcher with moving previews of sixteen browser apps, from a 3D kitten, dancing robots and a drone show to a flame tube, a box designer and a flipbook maker. Flip through them and press and hold one to open it. Four interchangeable designs: full screen, card carousel, picture reel viewer and retro television.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Flip through Mark's apps and hold one to open it.">
-<link rel="icon" href="media/kitten-p.jpg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Gabarito:wght@500;700&display=swap">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mark's apps">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Gabarito:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <h1 class="sr">Mark's app launcher</h1>
 <nav id="modes" aria-label="Interface options">
   <a href="#window">Window</a><a href="#cards">Cards</a><a href="#reel">Reel</a><a href="#tv">TV</a>
+  <button id="install" aria-label="Install the launcher" title="Install the launcher" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg></button>
 </nav>
 <main id="view"></main>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="go" cx="60" cy="60" r="52" pathLength="1"/></svg></div>
+<dialog id="how" aria-labelledby="howTitle">
+  <img src="icons/icon-192.png" alt="">
+  <h2 id="howTitle">Install the launcher</h2>
+  <ol id="steps"></ol>
+  <button id="howClose">Got it</button>
+</dialog>
 <div id="launch" hidden><img alt=""><div><h2></h2><p>Links open in a new tab from this preview.</p><a target="_blank" rel="noopener"></a><button id="back">Back</button></div></div>
 <script src="apps.js"></script>
 <script src="app.js"></script>

@@ -11,6 +11,13 @@ Flip through moving previews of the apps, then press and hold one to open it. Th
 
 All four loop round from the last app to the first. Arrow keys flip and Enter opens in all four. The launcher remembers the last interface and app. With reduced motion turned on, previews stay still.
 
+## Install it on a phone
+
+- **iPhone or iPad:** open the site in Safari, tap Share, then Add to Home Screen.
+- **Android:** open it in Chrome and tap the install button beside the tabs, or use the browser menu > Install app.
+
+Once opened, the launcher itself also works offline (`sw.js`); whether each app does is up to that app. If you replace a preview file under the same name, raise `VERSION` in `sw.js`.
+
 ## Run it
 
 It is a static site with no build step: `python3 -m http.server 8000`, then open http://localhost:8000. To publish, use Settings > Pages > Deploy from a branch, folder `/ (root)`.
