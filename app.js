@@ -190,9 +190,9 @@ const UIS = {
     return { go: sc.go, by: sc.by, target: () => cards[sc.raw()], off() { sc.off(); view.style.background = view.style.color = ''; } };
   },
 
-  // 3. Picture reels in a toy viewer, nine apps to a reel. Turn the reel or pull the lever.
+  // 3. Picture reels in a toy viewer, up to nine apps to a reel, shared out evenly. Turn the reel or pull the lever.
   reel() {
-    const PER = 9, S = 360 / PER, reels = Math.ceil(N / PER);
+    const reels = Math.ceil(N / 9), PER = Math.ceil(N / reels), S = 360 / PER;
     view.innerHTML = `<div class="toy"><div class="disc" aria-hidden="true"><div class="wheel"></div><span></span></div><button class="lever" aria-label="Next app"><span></span></button><div class="body"><div class="gate" tabindex="0" role="button"></div><div class="plate"><h2></h2><p></p></div><div class="foot">${arrows}<p class="tip">Hold the picture to open</p></div></div></div>`;
     const wheel = $('.wheel'), gate = $('.gate'); let turn = cur * S, n = cur, on = -1;
     const rot = free => { wheel.style.transition = free ? 'none' : ''; wheel.style.transform = `rotate(${turn}deg)`; };
