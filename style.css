@@ -107,6 +107,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 .panel{width:calc(var(--u)*20);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3);padding-top:calc(var(--u)*1)}
 .dial{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:#2b2022;color:#fff;touch-action:none;cursor:grab}
 .dial em{position:absolute;inset:3%;text-align:center;font:600 clamp(13px,calc(var(--u)*2.1),20px)/1.1 Fredoka,sans-serif;transform:rotate(var(--a))}
+.dial em i{display:block;width:3px;height:.55em;margin:.25em auto 0;border-radius:2px;background:#fff9}
 .knob{position:absolute;inset:21%;border-radius:50%;background:linear-gradient(140deg,#fff,#c9ced2);transition:transform .25s cubic-bezier(.4,0,.2,1.3)}
 .knob::after{content:"";position:absolute;left:44%;width:12%;top:6%;height:40%;border-radius:9px;background:#e8442e}
 .grille{flex:1;width:86%;min-height:20px;border-radius:8px;background:repeating-linear-gradient(#b8770a 0 5px,#0000 5px 13px)}

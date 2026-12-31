@@ -21,5 +21,6 @@ const APPS = [
   { id: 'putty', name: 'Putty Press', line: 'Lift comics with putty, then stretch them', color: '#f59aa3', ink: '#2b1014', url: 'https://markplaga.github.io/putty-press/' },
   { id: 'puppy', name: 'My little puppy', line: 'Pet, play fetch and teach tricks', color: '#7fae4a', ink: '#14240a', url: 'https://markplaga.github.io/My-little-puppy/' },
   { id: 'shirt', name: 'Camp shirt', line: 'A 3D shirt that unfolds into a pattern', color: '#ff8a66', ink: '#2b1020', url: 'https://markplaga.github.io/camp-shirt/' },
-  { id: 'unwrap', name: 'Unwrap', line: 'Send any link as a wrapped gift', color: '#1f3d2e', ink: '#f6ecd9', url: 'https://markplaga.github.io/unwrap/' }
+  { id: 'unwrap', name: 'Unwrap', line: 'Send any link as a wrapped gift', color: '#1f3d2e', ink: '#f6ecd9', url: 'https://markplaga.github.io/unwrap/' },
+  { id: 'rc', name: 'Realistic RC', line: 'Race a toy car through a greenhouse', color: '#c98d45', ink: '#25160a', url: 'https://realistic-rc.netlify.app/' }
 ];

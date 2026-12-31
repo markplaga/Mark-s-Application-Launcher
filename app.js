@@ -223,10 +223,11 @@ const UIS = {
     return { go, step, target: () => gate, off() {} };
   },
 
-  // 4. A television. The dial changes channel through a burst of static.
+  // 4. A television. The dial changes channel through a burst of static. With many channels only some are
+  // numbered, with ticks between, so the numbers never run together.
   tv() {
-    const S = 360 / N;
-    view.innerHTML = `<div class="room"><div class="set"><div class="ears" aria-hidden="true"><i></i><i></i></div><div class="cab"><div class="bezel"><div class="tube" tabindex="0" role="button"><div class="pic"></div><canvas width="96" height="72" aria-hidden="true"></canvas><div class="osd"><b></b><span></span></div><div class="bars" aria-hidden="true"><small>Hold to open</small><div>${'<i></i>'.repeat(16)}</div></div></div></div><div class="panel"><div class="dial" role="slider" tabindex="0" aria-label="Channel" aria-valuemin="1" aria-valuemax="${N}">${APPS.map((a, i) => `<em style="--a:${i * S}deg">${i + 1}</em>`).join('')}<div class="knob"></div></div><div class="grille" aria-hidden="true"></div></div></div><div class="legs" aria-hidden="true"></div></div><div class="shelf"><div><h2></h2><p></p></div>${arrows}</div></div>`;
+    const S = 360 / N, every = Math.ceil(N / 18), numbered = i => i % every === 0 && (every === 1 || N - i >= every);
+    view.innerHTML = `<div class="room"><div class="set"><div class="ears" aria-hidden="true"><i></i><i></i></div><div class="cab"><div class="bezel"><div class="tube" tabindex="0" role="button"><div class="pic"></div><canvas width="96" height="72" aria-hidden="true"></canvas><div class="osd"><b></b><span></span></div><div class="bars" aria-hidden="true"><small>Hold to open</small><div>${'<i></i>'.repeat(16)}</div></div></div></div><div class="panel"><div class="dial" role="slider" tabindex="0" aria-label="Channel" aria-valuemin="1" aria-valuemax="${N}">${APPS.map((a, i) => `<em style="--a:${i * S}deg">${numbered(i) ? i + 1 : '<i></i>'}</em>`).join('')}<div class="knob"></div></div><div class="grille" aria-hidden="true"></div></div></div><div class="legs" aria-hidden="true"></div></div><div class="shelf"><div><h2></h2><p></p></div>${arrows}</div></div>`;
     const tube = $('.tube'), cv = $('canvas', tube), g = cv.getContext('2d'), dial = $('.dial'), knob = $('.knob'); let n = cur, turn = cur * S, noise = 0;
     const rot = free => { knob.style.transition = free ? 'none' : ''; knob.style.transform = `rotate(${turn}deg)`; };
     const snow = until => { cancelAnimationFrame(noise); cv.classList.add('on'); const f = t => { const im = g.createImageData(96, 72); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 235; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); if (t < until) noise = requestAnimationFrame(f); else cv.classList.remove('on'); }; noise = requestAnimationFrame(f); };
